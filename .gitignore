@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data (Ignore raw, but keeping processed as requested)
+data/raw/
