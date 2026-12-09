@@ -31,4 +31,78 @@ This repository contains the data understanding, cleaning, and EDA pipeline for 
 3. **Market Segment:** Groups and OTAs show higher cancellation propensity.
 4. **Historical Behavior:** Previous cancellations are a strong indicator of future cancellations.
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+## Machine Learning Modeling @muhabosama41
+
+Three machine learning models were trained and evaluated:
+
+- Logistic Regression
+- Random Forest
+- XGBoost
+
+### Model Comparison
+
+| Metric | Logistic Regression | Random Forest | XGBoost |
+|---|---:|---:|---:|
+| Accuracy | 0.7705 | 0.8423 | 0.8159 |
+| Precision | 0.5552 | 0.6963 | 0.6176 |
+| Recall | 0.8025 | 0.7494 | 0.8560 |
+| F1-Score | 0.6563 | 0.7219 | 0.7175 |
+| ROC-AUC | 0.8590 | 0.9040 | 0.9113 |
+
+### XGBoost Hyperparameter Tuning
+
+RandomizedSearchCV was used with 3-fold Stratified Cross-Validation.
+
+Best Cross-Validation ROC-AUC: 0.91318
+
+Best Parameters:
+
+- n_estimators: 500
+- max_depth: 6
+- learning_rate: 0.05
+- subsample: 0.8
+- colsample_bytree: 0.7
+- min_child_weight: 3
+- gamma: 0.3
+- reg_lambda: 1
+
+### Optimized XGBoost Results
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 0.8172 |
+| Precision | 0.6197 |
+| Recall | 0.8560 |
+| F1-Score | 0.7189 |
+| ROC-AUC | 0.9127 |
+
+### Confusion Matrix
+
+| | Predicted Not Canceled | Predicted Canceled |
+|---|---:|---:|
+| Actual Not Canceled | 10148 | 2495 |
+| Actual Canceled | 684 | 4065 |
+
+### Model Explainability
+
+SHAP was used to understand feature contributions and
+identify the most influential features affecting predictions.
+
+### Current Project Status
+
+Completed:
+- Data Understanding and Cleaning
+- Exploratory Data Analysis
+- Feature Engineering
+- Data Preprocessing
+- Model Training and Comparison
+- XGBoost Hyperparameter Tuning
+- SHAP Explainability Analysis
+
+Next Steps:
+- Threshold Optimization
+- Final Model Selection
+- Model Saving
+- Streamlit Deployment
+
