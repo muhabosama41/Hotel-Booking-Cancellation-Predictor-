@@ -1,108 +1,251 @@
-# Hotel Booking Demand ML Project
+# 🏨 Hotel Booking Cancellation Predictor
 
-This repository contains the data understanding, cleaning, and EDA pipeline for the Hotel Booking Demand dataset to predict `is_canceled`.
+An end-to-end Machine Learning project that predicts whether a hotel reservation is likely to be canceled.
 
-## Project Structure
-- `data/raw/hotel_bookings.csv`: Original raw dataset.
-- `data/processed/hotel_bookings_cleaned.csv`: Cleaned dataset, ready for modeling.
-- `notebooks/01_data_understanding_cleaning_eda.ipynb`: Jupyter notebook containing the full pipeline.
-- `README.md`: This file.
+The project uses the Hotel Booking Demand dataset, performs data cleaning and feature engineering, trains and evaluates multiple machine learning models, and deploys the selected model through an interactive Streamlit web application.
 
-## Cleaning Summary
-- **Data Deduplication:** Removed exact duplicate rows.
-- **Missing Values:**
-  - `company`: Dropped (>94% missing).
-  - `agent`: Filled with `0`.
-  - `children`: Filled with `0`.
-  - `country`: Filled with `'Unknown'`.
-- **Anomalies Fixed:**
-  - Removed bookings with 0 guests (`adults + children + babies == 0`).
-  - Removed extreme ADR outliers (`adr == 5400`).
-  - Standardized "Undefined" values in categorical columns.
-- **Data Types:** Converted `children` and `agent` columns to integer.
-- **Leakage Prevention:** Removed `reservation_status` and `reservation_status_date` to prevent target leakage, as these reflect the outcome of the reservation.
+## 🎯 Project Objectives
 
-**Rows Before:** 119,390
-**Rows After:** ~118,000+ (precise count in notebook)
+- Understand and analyze hotel booking data.
+- Clean missing values, duplicates, and anomalies.
+- Explore factors affecting booking cancellations.
+- Build and compare Machine Learning models.
+- Optimize the classification threshold.
+- Deploy the final model using Streamlit.
 
-## Top EDA Insights
-1. **Deposit Type:** The strongest predictor of cancellation; `Non Refund` deposits have extremely high cancellation rates.
-2. **Lead Time:** Bookings made with long lead times are more likely to be cancelled.
-3. **Market Segment:** Groups and OTAs show higher cancellation propensity.
-4. **Historical Behavior:** Previous cancellations are a strong indicator of future cancellations.
+## 📁 Project Structure
 
+```text
+Hotel-Booking-Cancellation-Predictor/
+│
+├── data/
+│   ├── raw/
+│   │   └── hotel_bookings.csv
+│   │
+│   └── processed/
+│       └── hotel_bookings_cleaned.csv
+│
+├── notebooks/
+│   ├── 01_data_understanding_cleaning_eda.ipynb
+│   └── 02_feature_engineering.ipynb
+│
+├── models/
+│   ├── hotel_cancellation_pipeline.joblib
+│   ├── model_metadata.json
+│   ├── validation_model_comparison.csv
+│   ├── random_forest_thresholds.csv
+│   └── tuned_xgboost_thresholds.csv
+│
+├── app/
+│   └── app.py
+│
+├── final_model.py
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
 
-## Machine Learning Modeling @muhabosama41
+## 📊 Dataset Description
 
-Three machine learning models were trained and evaluated:
+The project uses the Hotel Booking Demand dataset.
+
+The target variable is:
+
+- `is_canceled`: Indicates whether a booking was canceled.
+  - `0`: Not Canceled
+  - `1`: Canceled
+
+The original dataset contains 119,390 records.
+
+## 🧹 Data Cleaning
+
+The following preprocessing steps were performed:
+
+- Removed duplicate records.
+- Dropped `company` due to a high percentage of missing values.
+- Filled missing `agent` values with `0`.
+- Filled missing `children` values with `0`.
+- Replaced missing `country` values with `Unknown`.
+- Removed bookings with zero guests.
+- Removed extreme ADR outliers.
+- Standardized categorical values.
+- Converted relevant columns to appropriate data types.
+- Removed `reservation_status` and `reservation_status_date` to prevent target leakage.
+
+The cleaned dataset is stored in:
+
+`data/processed/hotel_bookings_cleaned.csv`
+
+## 🔍 Exploratory Data Analysis (EDA)
+
+Important findings:
+
+1. **Deposit Type:** Deposit type is strongly associated with cancellation behavior.
+2. **Lead Time:** Bookings made further in advance tend to have higher cancellation rates.
+3. **Market Segment:** Cancellation behavior varies across market segments.
+4. **Previous Cancellations:** Customers with previous cancellations are more likely to cancel again.
+
+## ⚙️ Feature Engineering
+
+The following features were created:
+
+- `total_guests`: Total number of adults, children, and babies.
+- `total_nights`: Total weekend and weekday nights.
+- `is_weekend_stay`: Indicates whether the booking includes weekend nights.
+- `has_previous_cancellations`: Indicates whether the customer has previous cancellations.
+
+## 🤖 Machine Learning Models
+
+The project explores the following algorithms:
 
 - Logistic Regression
 - Random Forest
 - XGBoost
 
-### Model Comparison
+The final modeling pipeline compares a tuned XGBoost model with Random Forest.
 
-| Metric | Logistic Regression | Random Forest | XGBoost |
-|---|---:|---:|---:|
-| Accuracy | 0.7705 | 0.8423 | 0.8159 |
-| Precision | 0.5552 | 0.6963 | 0.6176 |
-| Recall | 0.8025 | 0.7494 | 0.8560 |
-| F1-Score | 0.6563 | 0.7219 | 0.7175 |
-| ROC-AUC | 0.8590 | 0.9040 | 0.9113 |
+### Model Training Strategy
 
-### XGBoost Hyperparameter Tuning
+The dataset was divided into:
 
-RandomizedSearchCV was used with 3-fold Stratified Cross-Validation.
+| Dataset | Percentage |
+|---|---:|
+| Training | 60% |
+| Validation | 20% |
+| Testing | 20% |
 
-Best Cross-Validation ROC-AUC: 0.91318
+RandomizedSearchCV with 3-fold cross-validation was used for XGBoost hyperparameter tuning.
 
-Best Parameters:
+The best cross-validation ROC-AUC score was approximately **0.911**.
 
-- n_estimators: 500
-- max_depth: 6
-- learning_rate: 0.05
-- subsample: 0.8
-- colsample_bytree: 0.7
-- min_child_weight: 3
-- gamma: 0.3
-- reg_lambda: 1
+### Final Model Selection
 
-### Optimized XGBoost Results
+The tuned XGBoost model achieved the best validation F1-score and was selected as the final model.
+
+The decision threshold was optimized using the validation dataset.
+
+- Selected Model: Tuned XGBoost
+- Optimized Threshold: 0.61
+- Validation F1-score: 0.7286
+- Validation ROC-AUC: 0.9141
+
+## 📈 Final Test Results
+
+The final model was evaluated on the independent test dataset.
 
 | Metric | Score |
 |---|---:|
-| Accuracy | 0.8172 |
-| Precision | 0.6197 |
-| Recall | 0.8560 |
-| F1-Score | 0.7189 |
-| ROC-AUC | 0.9127 |
+| Accuracy | 84.57% |
+| Precision | 69.47% |
+| Recall | 77.57% |
+| F1-Score | 73.30% |
+| ROC-AUC | 91.57% |
 
 ### Confusion Matrix
 
 | | Predicted Not Canceled | Predicted Canceled |
 |---|---:|---:|
-| Actual Not Canceled | 10148 | 2495 |
-| Actual Canceled | 684 | 4065 |
+| Actual Not Canceled | 11024 | 1619 |
+| Actual Canceled | 1065 | 3684 |
 
-### Model Explainability
+These results represent the final test-set evaluation.
 
-SHAP was used to understand feature contributions and
-identify the most influential features affecting predictions.
+## 🔬 Model Explainability
 
-### Current Project Status
+SHAP analysis was used during the project to understand feature contributions and identify factors influencing cancellation predictions.
+
+## 🌐 Streamlit Web Application
+
+The project includes an interactive web application built with Streamlit.
+
+### Main Features
+
+- Modern dashboard interface.
+- Hotel booking information form.
+- Guest and customer history inputs.
+- Cancellation probability prediction.
+- Canceled / Not Canceled classification.
+- Optimized decision threshold display.
+- Model performance metrics.
+
+The application loads the saved preprocessing and classification pipeline to make predictions on new booking information.
+
+## 🚀 Installation and Setup
+
+### 1. Clone or Download the Project
+
+Open the project folder in VS Code.
+
+### 2. Install Dependencies
+
+Run:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 3. Train the Final Model
+
+From the project root directory, run:
+
+```bash
+python final_model.py
+```
+
+This generates the model files inside the `models/` directory.
+
+### 4. Run the Streamlit Application
+
+Run:
+
+```bash
+python -m streamlit run app/app.py
+```
+
+Open the application in your browser:
+
+`http://localhost:8501`
+
+## 💾 Saved Model Files
+
+The final training script generates:
+
+- `hotel_cancellation_pipeline.joblib`: Saved preprocessing and classification pipeline.
+- `model_metadata.json`: Selected model information and optimized threshold.
+- `validation_model_comparison.csv`: Validation model comparison.
+- `random_forest_thresholds.csv`: Random Forest threshold evaluation.
+- `tuned_xgboost_thresholds.csv`: Tuned XGBoost threshold evaluation.
+
+## 🛠️ Technologies Used
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- XGBoost
+- Matplotlib
+- Seaborn
+- SHAP
+- Joblib
+- Streamlit
+- Jupyter Notebook
+
+## ✅ Project Status
 
 Completed:
+
 - Data Understanding and Cleaning
 - Exploratory Data Analysis
 - Feature Engineering
 - Data Preprocessing
 - Model Training and Comparison
 - XGBoost Hyperparameter Tuning
-- SHAP Explainability Analysis
-
-Next Steps:
 - Threshold Optimization
 - Final Model Selection
+- Model Evaluation
 - Model Saving
 - Streamlit Deployment
 
+## 👥 Team
+
+Hotel Booking Cancellation Predictor Project.
